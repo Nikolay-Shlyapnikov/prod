@@ -46,6 +46,7 @@ find('#home').ontouchend = e => {
 
 const motion = find('#motion')
 function setPaused(paused){
+  if(paused)find('h1').getAnimations({subtree:true}).forEach(animation=>animation.finish())
   document.body.classList.toggle('paused',paused)
   motion.textContent = paused ? '▷' : 'Ⅱ'
   motion.setAttribute('aria-label',paused ? 'Включить анимацию' : 'Остановить анимацию')

@@ -87,8 +87,26 @@ header{height:var(--bar);padding:0 var(--pad);margin-inline:calc(-1 * var(--pad)
 
 
 
-.title{margin:auto 0;animation:openTitle 1s ease-out}
-@keyframes openTitle{from{opacity:0;transform:translateY(25px)}}
+.title{margin:auto 0}
+/* Leave room for the italic overhang and descenders inside the mask. */
+h1 > *{
+  display:inline-block;
+  padding:.15em;
+  margin:-.15em;
+}
+@media (prefers-reduced-motion:no-preference){
+  h1 > *{
+    mask-image:linear-gradient(to right,#000 40%,transparent 60%);
+    mask-size:250% 100%;
+    mask-repeat:no-repeat;
+    animation:revealTitle 1.65s cubic-bezier(.36,.06,.24,1) .12s backwards;
+  }
+  h1 > em{animation-delay:.72s;animation-duration:1.85s}
+}
+@keyframes revealTitle{
+  from{mask-position:100% 0}
+  to{mask-position:0 0}
+}
 small{display:flex;align-items:center;gap:12px;font:500 13px Arial;letter-spacing:.14em}
 small:before{display:none}
 small svg{width:26px;fill:var(--accent)}
