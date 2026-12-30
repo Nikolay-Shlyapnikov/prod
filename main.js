@@ -58,7 +58,7 @@ const garden = find('#garden')
 const [relief, reveal] = garden.querySelectorAll('canvas')
 const foliage = document.createElement('canvas')
 const brush = document.createElement('canvas')
-let scale, frame, lastMotion=0, last, target, previousTime, trail, pixels, strength = 0
+let scale, frame, last, target, previousTime, trail, pixels, strength = 0
 function drawVine(canvas, green, width, height){
   const c = canvas.getContext('2d')
   const mobile = width <= 760
@@ -164,7 +164,20 @@ const mask=brush.getContext('2d')
 const display=reveal.getContext('2d')
 
 // Keep intensity independent of pointer event frequency and overlapping strokes.
-function stroke(from,to,radius){
+// A continuous polar outline, with each ripple drifting at its own speed.
+const outline=new Float32Array(257)
+const turn=Math.PI*2
+function stroke(from,to,baseRadius,now){
+  const phase=now*.001
+  for(let i=0;i<256;i++){
+    const a=turn*i/256
+    outline[i]=1+.16*Math.sin(2*a+phase*.91)
+      +.13*Math.sin(3*a-phase*1.17+.8)
+      +.09*Math.sin(5*a+phase*1.36+2)
+      +.055*Math.cos(8*a-phase*.78)
+  }
+  outline[256]=outline[0]
+  const radius=baseRadius*1.45
   const w=brush.width,h=brush.height
   const dx=to.x-from.x,dy=to.y-from.y
   const length2=dx*dx+dy*dy
@@ -176,7 +189,16 @@ function stroke(from,to,radius){
     for(let x=left;x<right;x++){
       const u=x-from.x,v=y-from.y
       const t=length2 ? Math.max(0,Math.min(1,(u*dx+v*dy)/length2)) : 0
-      const d2=((u-t*dx)**2+(v-t*dy)**2)/(radius*radius)
+      const px=u-t*dx,py=v-t*dy
+      const dist2=px*px+py*py
+      if(dist2>=radius*radius)continue
+      const angle=(Math.atan2(py,px)/turn+.5)*256
+      const j=Math.min(255,Math.floor(angle))
+      const wave=outline[j]+(outline[j+1]-outline[j])*(angle-j)
+      // Let the perimeter flow while keeping the centre stable.
+      const blend=Math.min(1,dist2*9/(baseRadius*baseRadius))
+      const localRadius=baseRadius*(1+(wave-1)*blend)
+      const d2=dist2/(localRadius*localRadius)
       if(d2>=1)continue
       const k=y*w+x
       trail[k]=Math.max(trail[k],strength*(1-d2)**4)
@@ -194,17 +216,14 @@ function fade(now){
     trail[i]*=decay
     if(trail[i]>peak)peak=trail[i]
   }
-  let moving=false
   if(target){
     const ease=1-Math.exp(-dt/42)
     strength+= (1-strength)*(1-Math.exp(-dt/75))
     const next={x:last.x+(target.x-last.x)*ease,y:last.y+(target.y-last.y)*ease}
-    moving=Math.hypot(next.x-target.x,next.y-target.y)>.03 || strength<.999
-    stroke(last,next,Math.min(175,garden.clientWidth*.23)/3)
+    stroke(last,next,Math.min(175,garden.clientWidth*.23)/3,now)
     last=next
   }
   const bytes=pixels.data
-  if(moving)lastMotion=now
   for(let i=0;i<trail.length;i++){
     const alpha=Math.round(255*trail[i])
     bytes[i*4+3]=alpha
@@ -214,7 +233,7 @@ function fade(now){
   display.drawImage(foliage,0,0)
   display.globalCompositeOperation='destination-in'
   display.drawImage(brush,0,0,reveal.width,reveal.height)
-  if(target ? now-lastMotion<2350 : peak>.001)
+  if(target || peak>.001)
     frame=requestAnimationFrame(fade)
 }
 
@@ -228,7 +247,6 @@ function paint(event){
   const rect=garden.getBoundingClientRect()
   target={x:(event.clientX-rect.left)*brush.width/rect.width,
           y:(event.clientY-rect.top)*brush.height/rect.height}
-  lastMotion=performance.now()
   if(!last)last=target
   startFrame()
 }
