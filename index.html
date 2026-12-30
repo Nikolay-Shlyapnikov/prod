@@ -4,15 +4,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Промышленная архитектура | Градографика</title>
-<link rel="stylesheet" href="style.css?v=meadow1">
+<link rel="stylesheet" href="style.css?v=vine1">
 <body>
 <main>
 <section id="home">
-<div class="slides" aria-hidden="true">
-<img src="seed.webp" class="active" alt="" fetchpriority="high">
-<img src="farm.webp" alt="">
-<img src="steel.webp" alt="">
-</div>
+<div id="garden" aria-hidden="true"><canvas></canvas><canvas></canvas></div>
 <header>
 <img class="logo" src="brand.png" alt="Градографика. Проектное бюро">
 <nav><a href="#about">О бюро</a><a href="#approach">Подход</a></nav>
@@ -22,9 +18,13 @@
 <small><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 29Q3 4 29 3Q29 28 8 26L23 10Z"/></svg>Агро и промышленность</small>
 <h1>Промышленная<br><em>архитектура</em></h1>
 </div>
-<svg class="fields" viewBox="0 0 600 200" aria-hidden="true"></svg><div class="rail">
+<div class="rail">
 <div class="count"><span id="current">01</span><div class="track"></div>03</div>
-<button id="name" aria-live="polite">Селекционно-семеноводческий центр</button>
+<div class="slides" aria-hidden="true">
+<img src="potato.webp" class="active" alt="" fetchpriority="high">
+<img src="irrigation.webp" alt="">
+<img src="storage.jpg" alt="">
+</div><button id="name" aria-live="polite">Картофелехранилище</button>
 <div class="controls"><button id="motion" aria-label="Остановить анимацию">Ⅱ</button>
 <button aria-label="Предыдущий проект" id="prev">←</button>
 <button aria-label="Следующий проект" id="next">→</button>
@@ -34,9 +34,9 @@
 <section id="projects">
 <h2>Проекты<sup>03</sup></h2>
 <div class="grid">
-<button><img src="seed.webp" alt="Теплицы и опытные поля"><span>Селекционно-семеноводческий центр</span></button>
-<button><img src="farm.webp" alt="Производственные корпуса у леса"><span>Грибной комплекс</span></button>
-<button><img src="steel.webp" alt="Цех с верхним остеклением"><span>Металлообрабатывающий комплекс</span></button>
+<button><img src="potato.webp" alt="Картофелехранилище с высоты"><span>Картофелехранилище</span></button>
+<button><img src="irrigation.webp" alt="Поливное оборудование центра"><span>Селекционно-семеноводческий центр</span></button>
+<button><img src="storage.jpg" alt="Фасад овощехранилища"><span>Овощехранилище</span></button>
 </div>
 </section>
 <section id="approach">
@@ -54,5 +54,5 @@
 </main>
 <footer>© Градографика<a href="mailto:info@gradographika.ru">info@gradographika.ru</a><a href="#home">Наверх ↑</a></footer>
 <dialog><button aria-label="Закрыть">×</button><img alt=""><h3></h3><p></p></dialog>
-<script src="main.js?v=meadow1"></script>
+<script src="main.js?v=vine1"></script>
 </body></html>
