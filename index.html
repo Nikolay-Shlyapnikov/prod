@@ -1,58 +1,51 @@
 <!doctype html>
 <html lang="ru">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Промышленная архитектура | Градографика</title>
-<link rel="stylesheet" href="style.css?v=type1">
+<link rel="stylesheet" href="industrial.css">
+</head>
 <body>
 <main>
 <section id="home">
-<div id="garden" aria-hidden="true"><canvas></canvas><canvas></canvas></div>
 <header>
-<img class="logo" src="brand.png" alt="Градографика. Проектное бюро">
-<nav><a href="#about">О бюро</a><a href="#approach">Подход</a></nav>
-<a class="catalog" href="#projects"><i></i>Проекты</a>
+<a href="#home"><img src="brand.png" alt="Градографика. Проектное бюро"></a>
+<nav><a href="#projects">Проекты</a><a href="#bureau">Бюро</a><a href="#contact">Контакты ↗</a></nav>
 </header>
-<div class="title">
-<small><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 29Q3 4 29 3Q29 28 8 26L23 10Z"/></svg>Агро и промышленность</small>
 <h1><span>Промышленная</span><br><em>архитектура</em></h1>
-</div>
-<div class="rail">
-<div class="count"><span id="current">01</span><div class="track"></div>03</div>
-<div class="slides" aria-hidden="true">
-<img src="potato.webp" class="active" alt="" fetchpriority="high">
-<img src="irrigation.webp" alt="">
-<img src="storage.jpg" alt="">
-</div><button id="name" aria-live="polite">Картофелехранилище</button>
-<div class="controls"><button id="motion" aria-label="Остановить анимацию">Ⅱ</button>
-<button aria-label="Предыдущий проект" id="prev">←</button>
-<button aria-label="Следующий проект" id="next">→</button>
+<div class="model">
+<svg id="drawing" viewBox="0 0 960 620" role="img" aria-label="Архитектурная схема склада"></svg>
+<div class="modes" aria-label="Вид склада" role="group">
+<button aria-pressed="true">Фасад</button><button aria-pressed="false">Каркас</button><button aria-pressed="false">План</button>
 </div>
 </div>
+<div class="stat"><strong>200<span>+</span></strong><p>складских и промышленных<br>объектов в портфолио</p></div>
+<a class="down" href="#projects"><i>↓</i> Смотреть проекты</a>
 </section>
 <section id="projects">
-<h2>Проекты<sup>03</sup></h2>
-<div class="grid">
-<button><img src="potato.webp" alt="Картофелехранилище с высоты"><span>Картофелехранилище</span></button>
-<button><img src="irrigation.webp" alt="Поливное оборудование центра"><span>Селекционно-семеноводческий центр</span></button>
-<button><img src="storage.jpg" alt="Фасад овощехранилища"><span>Овощехранилище</span></button>
+<div class="heading"><h2>Избранные <em>проекты</em></h2>
+<div class="views"><button aria-pressed="true">Альбом</button><button aria-pressed="false">Список</button></div></div>
+<div id="filters"></div><div id="album"></div>
+</section>
+<section id="bureau">
+<h2>О <em>бюро</em></h2>
+<div><p>«Градографика» проектирует склады, производственные цеха и административные корпуса. Начинаем с маршрута сырья и готовой продукции, от въезда на участок до отгрузки.</p>
+<details open><summary>01 &nbsp; Участок и логистика</summary>Определяем, где разместить корпуса и зоны погрузки. Проверяем, хватит ли места для манёвра грузовиков и как сотрудники попадут в здание.</details>
+<details><summary>02 &nbsp; Архитектура и конструкции</summary>Согласуем шаг колонн с расстановкой стеллажей и оборудования. Учитываем высоту подъёма грузов и пространство для обслуживания техники.</details>
+<details><summary>03 &nbsp; Проектная и рабочая документация</summary>Увязываем архитектурные, конструктивные и инженерные решения. Готовим документацию для экспертизы и рабочие чертежи для строительства.</details>
 </div>
 </section>
-<section id="approach">
-<h2>Подход</h2>
-<div>
-<details open><summary>Генеральный план</summary><p>Начинаем со схемы движения. Отделяем путь сотрудников от грузовых маршрутов, намечаем места разгрузки и оставляем пространство для новых корпусов.</p></details>
-<details><summary>Объём и конструкция</summary><p>Расставляем оборудование на плане. Его габариты, зоны обслуживания и пути перемещения грузов определяют высоту цеха и шаг колонн.</p></details>
-<details><summary>Фасады</summary><p>Учитываем, как здание выглядит со стороны поля, дороги и соседних участков. Подбираем ритм остекления так, чтобы рабочие места получали дневной свет, а фасад сохранял единый рисунок по всей длине корпуса.</p></details>
-</div>
-</section>
-<section id="about">
-<h2>О бюро</h2>
-<p>«Градографика» - проектное бюро из Санкт-Петербурга. Проектируем жилые комплексы и промышленные объекты. В числе наших проектов есть селекционно-семеноводческий центр в Ленинградской области, комплекс по выращиванию грибов под Воронежем и цех металлообработки в Отрадном.</p>
-</section>
+<footer id="contact"><h2>Обсудим <em>проект?</em></h2><a href="mailto:info@gradographika.ru">info@gradographika.ru ↗</a>
+<div>© Градографика <a href="#home">Наверх ↑</a></div></footer>
 </main>
-<footer>© Градографика<a href="mailto:info@gradographika.ru">info@gradographika.ru</a><a href="#home">Наверх ↑</a></footer>
-<dialog><button aria-label="Закрыть">×</button><img alt=""><h3></h3><p></p></dialog>
-<script src="main.js?v=type1"></script>
+<dialog>
+<form method="dialog"><button aria-label="Закрыть">×</button></form>
+<img id="sheet" alt="">
+<div class="pager"><button aria-label="Назад">←</button><span></span><button aria-label="Вперёд">→</button></div>
+<h3></h3><p></p><p></p>
+</dialog>
+<script src="drawing.js"></script>
+<script src="industrial.js"></script>
 </body></html>
