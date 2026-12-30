@@ -13,20 +13,30 @@
 <img src="logistics.webp" alt="">
 <img src="research.webp" alt="">
 </div>
+<div class="frame" aria-hidden="true"><b></b><b></b><b></b><b></b></div>
+<div class="embers" aria-hidden="true"></div>
 <header>
 <img class="logo" src="brand.png" alt="Градографика. Проектное бюро">
 <nav><a href="#about">О бюро</a><a href="#approach">Подход</a></nav>
 <a class="catalog" href="#projects"><i></i>Все проекты</a>
 </header>
 <div class="title">
-<small>Санкт-Петербург</small>
+<div class="ornament" aria-hidden="true"><svg viewBox="0 0 124 78" id="gears">
+<defs><linearGradient id="metal" x2="0.35" y2="1"><stop stop-color="#ffe4a5"/><stop offset=".45" stop-color="#ba7540"/><stop offset=".7" stop-color="#ffdc8d"/><stop offset="1" stop-color="#865128"/></linearGradient></defs>
+</svg></div><small>Санкт-Петербург</small>
 <h1>Промышленная<br>архитектура</h1>
 </div>
-<div class="rail">
+<button id="motion" aria-label="Остановить анимацию">Ⅱ</button><div class="rail">
 <div class="count"><span id="current">01</span><div class="track"></div>03</div>
 <button id="name" aria-live="polite">Производственный комплекс</button>
 <div class="controls">
 <button aria-label="Предыдущий проект" id="prev">←</button>
+<svg id="dial" aria-hidden="true" viewBox="-50 -50 100 100">
+<circle r="48" stroke="url(#metal)" stroke-width="3" fill="#091615"/>
+<circle r="42" stroke="#996936" fill="none"/>
+<path id="needle" d="M-2 7 L0 -31 L2 7Z" fill="#ff984b"/>
+<circle r="4" fill="url(#metal)"/>
+<text y="26" text-anchor="middle" fill="#e1bb7e" font-size="10">АТМ</text></svg>
 <button aria-label="Следующий проект" id="next">→</button>
 </div>
 </div>
@@ -34,9 +44,9 @@
 <section id="projects">
 <h2>Проекты<sup>03</sup></h2>
 <div class="grid">
-<button><img src="factory.webp" alt="Тёмный металлический фасад с оранжевым порталом"><span>Производственный комплекс</span></button>
-<button><img src="logistics.webp" alt="Погрузочные ворота склада"><span>Логистический центр</span></button>
-<button><img src="research.webp" alt="Двор между кирпичными корпусами"><span>Исследовательский центр</span></button>
+<button><img src="factory.webp" alt="Завод с круглым витражом и медными трубами"><span>Производственный комплекс</span></button>
+<button><img src="logistics.webp" alt="Паровоз под сводами грузового терминала"><span>Логистический центр</span></button>
+<button><img src="research.webp" alt="Купол обсерватории у канала"><span>Исследовательский центр</span></button>
 </div>
 </section>
 <section id="approach">
@@ -44,7 +54,7 @@
 <div>
 <details open><summary>Генеральный план</summary><p>Начинаем со схемы движения. Отделяем путь сотрудников от грузовых маршрутов, намечаем места разгрузки и оставляем пространство для новых корпусов.</p></details>
 <details><summary>Объём и конструкция</summary><p>Расставляем оборудование на плане. Его габариты, зоны обслуживания и пути перемещения грузов определяют высоту цеха и шаг колонн.</p></details>
-<details><summary>Фасады</summary><p>Выделяем входы и ворота цветом. Подбираем ритм остекления так, чтобы рабочие места получали дневной свет, а фасад сохранял единый рисунок по всей длине корпуса.</p></details>
+<details><summary>Фасады</summary><p>Подчёркиваем главные входы арками и светом. Подбираем ритм остекления так, чтобы рабочие места получали дневной свет, а фасад сохранял единый рисунок по всей длине корпуса.</p></details>
 </div>
 </section>
 <section id="about">
@@ -56,3 +66,4 @@
 <dialog><button aria-label="Закрыть">×</button><img alt=""><h3></h3><p></p></dialog>
 <script src="main.js"></script>
 </body></html>
+
