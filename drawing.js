@@ -1,12 +1,13 @@
 // Axonometric study. Coordinates are in metres.
-function drawWarehouse(mode){
+function warehouseLayers(mode){
   const plan=mode===2, frame=mode===1
   const ink='#373731',paper='#f6f4eb',orange='#ec5728',light='#e8e5da',dark='#857f73'
   let out=''
   const stages=[]
+  let part='axes'
   function stage(delay,x,y,duration=650){
     if(stages.length)out+='</g>'
-    stages.push({delay,x,y,duration})
+    stages.push({part,delay,x,y,duration})
     out+='<g>'
   }
   const point=([x,y,z=0])=>plan?[188+x*8.6,508-y*8.6]:[337+7.5*x-6*y,480-2.95*x-3.3*y-9*z]
@@ -26,7 +27,8 @@ function drawWarehouse(mode){
     floor(x,y,w,d,z+h,paper)
   }
   function note(p,text,dx,dy){
-    stage(plan?850:frame?1050:1790,0,9,430)
+    part='note'
+    stage(0,0,9)
     const [x,y]=point(p)
     out+=`<path d="M${x} ${y} q${dx*.18} ${dy*.84} ${dx} ${dy}" stroke="${orange}" stroke-width="1.6" fill="none"/><circle cx="${x}" cy="${y}" r="4" fill="${orange}"/><text x="${x+dx}" y="${y+dy+(dy>0?34:-12)}" text-anchor="middle">${text}</text>`
   }
@@ -41,10 +43,12 @@ function drawWarehouse(mode){
   for(let y=0;y<=36;y+=12)line([-14,y],[82,y],.55,dark,'13 4 2 4')
   dimension([0,-9],[72,-9],'72 000')
   dimension([-7,36],[-7,0],'36 000')
+  part='base'
   stage(90,0,38)
   floor(0,0,72,36,0,light)
   for(let i=0;i<36;i++)line([i*2,0],[i*2,36],.45,dark)
   for(let i=0;i<18;i++)line([0,i*2],[72,i*2],.45,dark)
+  part='structure'
   if(plan){
     for(let i=0;i<8;i++){
       stage(180+i*65,0,-55)
@@ -61,9 +65,12 @@ function drawWarehouse(mode){
     note([47,26],'Стеллажи',75,-129)
     note([53,0],'Доковые ворота',129,53)
   }else{
+    part='verticals'
+    stage(0,0,0)
     for(const x of [0,72]){
       for(let y of [0,36])line([x,y,-3],[x,y,18],.65,dark,'7 3')
     }
+    part='structure'
     if(frame){
       for(let x=72;x>=0;x-=6){
         stage(140+(72-x)*8,0,-85)
@@ -128,17 +135,78 @@ function drawWarehouse(mode){
       note([34,0,4],'Зона погрузки',113,110)
     }
   }
-  const svg=document.querySelector('#drawing')
-  const speed=svg.childElementCount ? .55 : 1
-  svg.innerHTML=out+'</g>'
-  svg.setAttribute('aria-label',['Фасады склада','Несущий каркас склада','План склада'][mode])
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
-  stages.forEach(({delay,x,y,duration},i)=>{
-    svg.children[i].animate([
-      {transform:'translate('+x+'px,'+y+'px)',opacity:0},
-      {opacity:1,offset:.55},
-      {transform:'translate(0,0)',opacity:1}
-    ],{delay:delay*speed,duration:duration*speed,fill:'backwards',easing:'cubic-bezier(.22,.68,.19,1)'})
-  })
+  const group=document.createElementNS('http://www.w3.org/2000/svg','g')
+  group.innerHTML=out+'</g>'
+  return stages.map((stage,i)=>({...stage,node:group.children[i],mode}))
 }
+
+const warehouse=document.querySelector('#drawing')
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+// One floor, one frame and one envelope. Keep them mounted even when hidden.
+const layers=[2,1,0].flatMap(warehouseLayers).filter(({part,mode})=>{
+  if(part==='base')return mode===2
+  if(part==='axes')return mode!==0
+  if(part==='verticals')return mode===1
+  return true
+})
+warehouse.append(...layers.map(layer=>layer.node))
+
+function smooth(value){
+  const t=Math.max(0,Math.min(1,value))
+  return t*t*(3-2*t)
+}
+
+// 0 = plan, 1 = exposed frame, 2 = enclosed building.
+function renderWarehouse(position){
+  const tilt=smooth((position-.19)/.48)
+  for(const {node,mode,part,delay,duration,x,y} of layers){
+    if(part==='base'){
+      // Map the plan's origin and its two unit vectors into the oblique view.
+      const a=1+(7.5/8.6-1)*tilt,b=-2.95/8.6*tilt
+      const c=6/8.6*tilt,d=1+(3.3/8.6-1)*tilt
+      const e=188+149*tilt-188*a-508*c
+      const f=508-28*tilt-188*b-508*d
+      node.setAttribute('transform','matrix('+[a,b,c,d,e,f].join(' ')+')')
+      continue
+    }
+    let progress
+    if(part==='axes')progress=mode===2?1-smooth((position-.13)/.16):smooth((position-.58)/.15)
+    else if(part==='verticals')progress=tilt
+    else if(part==='note'){
+      const visible=destination===2-mode && Math.abs(position-destination)<.14
+      node.classList.add('annotation')
+      progress=visible?1:0
+    }
+    else if(mode===2)progress=smooth((.4-position-delay*.00029)/.19)
+    else if(mode===1)progress=smooth((position-.49-delay*.00029)/.23)
+    else progress=smooth((position-1-(delay-310)*.00048)/(duration*.00043))
+    if(node.style.opacity===String(progress))continue
+    node.style.opacity=progress
+    node.setAttribute('transform','translate('+x*(1-progress)+' '+y*(1-progress)+')')
+  }
+}
+
+let position=.45, destination=2, tick, previous
+function advance(now){
+  const distance=destination-position
+  const step=Math.min(50,now-previous)/1150
+  previous=now
+  position=Math.abs(distance)<=step ? destination : position+Math.sign(distance)*step
+  renderWarehouse(position)
+  tick=position===destination ? null : requestAnimationFrame(advance)
+}
+function drawWarehouse(mode){
+  destination=2-mode
+  warehouse.setAttribute('aria-label',['Фасады склада','Несущий каркас склада','План склада'][mode])
+  if(reduced.matches){
+    cancelAnimationFrame(tick)
+    tick=null
+    position=destination
+    renderWarehouse(position)
+  }else if(!tick && position!==destination){
+    previous=performance.now()
+    tick=requestAnimationFrame(advance)
+  }
+}
+renderWarehouse(position)
 drawWarehouse(0)

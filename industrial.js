@@ -67,10 +67,12 @@ document.querySelectorAll('details').forEach(section=>{
     if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
     event.preventDefault()
     if(animation){
+      section.classList.toggle('closing')
       animation.reverse()
       return
     }
     const opening=!section.open
+    section.classList.toggle('closing',!opening)
     section.open=true
     const frames=[
       {height:'0px',opacity:0,paddingTop:'0px'},
@@ -82,6 +84,7 @@ document.querySelectorAll('details').forEach(section=>{
     })
     animation.onfinish=()=>{
       section.open=animation.playbackRate>0 ? opening : !opening
+      section.classList.remove('closing')
       answer.style.overflow=''
       animation=null
     }
