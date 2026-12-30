@@ -58,7 +58,7 @@ const garden = find('#garden')
 const [relief, reveal] = garden.querySelectorAll('canvas')
 const foliage = document.createElement('canvas')
 const brush = document.createElement('canvas')
-let scale, frame, last, lastMove, hover
+let scale, frame, lastMotion=0, last, target, previousTime, trail, pixels, strength = 0
 function drawVine(canvas, green, width, height){
   const c = canvas.getContext('2d')
   const mobile = width <= 760
@@ -145,86 +145,103 @@ function drawVine(canvas, green, width, height){
 function layout(){
   const {clientWidth:w,clientHeight:h}=garden
   scale=Math.min(2,devicePixelRatio,2100/w)
-  for(const canvas of [relief,reveal,foliage,brush]){
+  for(const canvas of [relief,reveal,foliage]){
     canvas.width=w*scale
     canvas.height=h*scale
   }
   drawVine(relief,false,w,h)
   drawVine(foliage,true,w,h)
-  hover=false; last=null
+  brush.width=Math.ceil(w/3)
+  brush.height=Math.ceil(h/3)
+  pixels=brush.getContext('2d').createImageData(brush.width,brush.height)
+  trail=new Float32Array(brush.width*brush.height)
+  target=last=null
+  strength=0
 }
 layout()
 window.addEventListener('resize',layout)
 const mask=brush.getContext('2d')
 const display=reveal.getContext('2d')
+
+// Keep intensity independent of pointer event frequency and overlapping strokes.
+function stroke(from,to,radius){
+  const w=brush.width,h=brush.height
+  const dx=to.x-from.x,dy=to.y-from.y
+  const length2=dx*dx+dy*dy
+  const left=Math.max(0,Math.floor(Math.min(from.x,to.x)-radius))
+  const right=Math.min(w,Math.ceil(Math.max(from.x,to.x)+radius))
+  const top=Math.max(0,Math.floor(Math.min(from.y,to.y)-radius))
+  const bottom=Math.min(h,Math.ceil(Math.max(from.y,to.y)+radius))
+  for(let y=top;y<bottom;y++){
+    for(let x=left;x<right;x++){
+      const u=x-from.x,v=y-from.y
+      const t=length2 ? Math.max(0,Math.min(1,(u*dx+v*dy)/length2)) : 0
+      const d2=((u-t*dx)**2+(v-t*dy)**2)/(radius*radius)
+      if(d2>=1)continue
+      const k=y*w+x
+      trail[k]=Math.max(trail[k],strength*(1-d2)**4)
+    }
+  }
+}
+
 function fade(now){
-  const paused=document.body.classList.contains('paused')
-  if(paused || (!hover && now-lastMove>2600)){
-    display.clearRect(0,0,reveal.width,reveal.height)
-    mask.clearRect(0,0,brush.width,brush.height)
-    frame=last=null
-    return
+  frame=null
+  const dt=Math.max(0,now-previousTime)
+  previousTime=now
+  const decay=Math.exp(-dt/360)
+  let peak=0
+  for(let i=0;i<trail.length;i++){
+    trail[i]*=decay
+    if(trail[i]>peak)peak=trail[i]
   }
-  mask.globalCompositeOperation='destination-out'
-  mask.fillStyle='rgba(0,0,0,'+(1-Math.exp(-Math.max(0,now-frameTime)/500))+')'
-  mask.fillRect(0,0,brush.width,brush.height)
-  if(hover && last && now-lastMove>450){
-    mask.clearRect(0,0,brush.width,brush.height)
-    stamp(last.x,last.y,brushRadius())
+  let moving=false
+  if(target){
+    const ease=1-Math.exp(-dt/42)
+    strength+= (1-strength)*(1-Math.exp(-dt/75))
+    const next={x:last.x+(target.x-last.x)*ease,y:last.y+(target.y-last.y)*ease}
+    moving=Math.hypot(next.x-target.x,next.y-target.y)>.03 || strength<.999
+    stroke(last,next,Math.min(175,garden.clientWidth*.23)/3)
+    last=next
   }
+  const bytes=pixels.data
+  if(moving)lastMotion=now
+  for(let i=0;i<trail.length;i++){
+    const alpha=Math.round(255*trail[i])
+    bytes[i*4+3]=alpha
+  }
+  mask.putImageData(pixels,0,0)
   display.globalCompositeOperation='copy'
   display.drawImage(foliage,0,0)
   display.globalCompositeOperation='destination-in'
-  display.drawImage(brush,0,0)
-  frameTime=now
-  frame=hover && now-lastMove>450 ? null : requestAnimationFrame(fade)
+  display.drawImage(brush,0,0,reveal.width,reveal.height)
+  if(target ? now-lastMotion<2350 : peak>.001)
+    frame=requestAnimationFrame(fade)
 }
-let frameTime=0
-function brushRadius(){
-  return Math.min(175, garden.clientWidth * .23) * scale
-}
-function stamp(a,b,radius){
-  mask.globalCompositeOperation='source-over'
-  const g=mask.createRadialGradient(a,b,0,a,b,radius)
-  g.addColorStop(0,'#000')
-  g.addColorStop(.18,'#000e')
-  g.addColorStop(.35,'#0009')
-  g.addColorStop(.52,'#0004')
-  g.addColorStop(.7,'#0001')
-  g.addColorStop(.85,'rgba(0,0,0,.012)')
-  g.addColorStop(1,'#0000')
-  mask.fillStyle=g
-  mask.fillRect(a-radius,b-radius,2*radius,2*radius)
+
+function startFrame(){
+  if(frame)return
+  previousTime=performance.now()
+  frame=requestAnimationFrame(fade)
 }
 function paint(event){
-  hover=event.pointerType==='mouse'
   if(document.body.classList.contains('paused'))return
   const rect=garden.getBoundingClientRect()
-  const x=(event.clientX-rect.left)*scale,y=(event.clientY-rect.top)*scale
-  const radius=brushRadius()
-  const now=performance.now()
-  if(!last || now-lastMove>150)last={x,y}
-  const distance=Math.hypot(x-last.x,y-last.y)
-  if(distance && distance<radius*.09 && now-lastMove<80)return
-  const steps=Math.ceil(distance/(radius*.22))||1
-  mask.globalCompositeOperation='source-over'
-  for(let i=1;i<=steps;i++){
-    const a=last.x+(x-last.x)*i/steps,b=last.y+(y-last.y)*i/steps
-    stamp(a,b,radius)
-  }
-  last={x,y}
-  lastMove=now
-  if(!frame){frameTime=now;frame=requestAnimationFrame(fade)}
+  target={x:(event.clientX-rect.left)*brush.width/rect.width,
+          y:(event.clientY-rect.top)*brush.height/rect.height}
+  lastMotion=performance.now()
+  if(!last)last=target
+  startFrame()
 }
-find('#home').addEventListener('pointermove',paint)
-find('#home').addEventListener('pointerdown',paint)
-
 function leaveGarden(){
-  hover=false
-  if(last && !frame){
-    lastMove=frameTime=performance.now()
-    frame=requestAnimationFrame(fade)
-  }
+  target=last=null
+  strength=0
+  startFrame()
 }
-find('#home').addEventListener('pointerleave',leaveGarden)
+const home=find('#home')
+home.addEventListener('pointermove',paint)
+home.addEventListener('pointerdown',paint)
+home.addEventListener('pointerleave',leaveGarden)
+home.addEventListener('pointercancel',leaveGarden)
+home.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')leaveGarden()})
+window.addEventListener('blur',leaveGarden)
 motion.addEventListener('click',leaveGarden)
