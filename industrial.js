@@ -57,3 +57,33 @@ function openProject(i){
   modal.scrollTop=0
 }
 modal.onclick=e=>{if(e.target===modal && !modal.matches(':hover'))modal.close()}
+
+// Animate only the answer so the heading stays clickable during a reversal.
+document.querySelectorAll('details').forEach(section=>{
+  const summary=section.querySelector('summary')
+  const answer=section.querySelector('.answer')
+  let animation
+  summary.addEventListener('click',event=>{
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+    event.preventDefault()
+    if(animation){
+      animation.reverse()
+      return
+    }
+    const opening=!section.open
+    section.open=true
+    const frames=[
+      {height:'0px',opacity:0,paddingTop:'0px'},
+      {height:answer.offsetHeight+'px',opacity:1,paddingTop:'16px'}
+    ]
+    answer.style.overflow='hidden'
+    animation=answer.animate(opening?frames:frames.reverse(),{
+      duration:410,easing:'cubic-bezier(.4,0,.2,1)'
+    })
+    animation.onfinish=()=>{
+      section.open=animation.playbackRate>0 ? opening : !opening
+      answer.style.overflow=''
+      animation=null
+    }
+  })
+})

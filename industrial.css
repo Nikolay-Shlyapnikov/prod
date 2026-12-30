@@ -62,7 +62,8 @@ h2{font-size:6.4vw}
 details{border-top:1px solid #29292650;padding:20px 0;line-height:1.5}
 summary{font-size:clamp(18px,1.7vw,34px);cursor:pointer;display:flex;justify-content:space-between}
 summary:after{content:'+';color:var(--accent)}
-details[open] summary{margin-bottom:16px}
+.answer{padding-top:16px}
+#drawing text{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
 details[open] summary:after{content:'−'}
 footer{background:var(--ink);color:var(--paper);padding-bottom:32px}
 footer>a{display:inline-block;margin:4vw 0 8vw;color:#ff916a}
