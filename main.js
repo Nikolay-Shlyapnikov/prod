@@ -170,7 +170,7 @@ function fade(now){
   mask.fillRect(0,0,brush.width,brush.height)
   if(hover && last && now-lastMove>450){
     mask.clearRect(0,0,brush.width,brush.height)
-    stamp(last.x,last.y,Math.min(250,garden.clientWidth*.31)*scale)
+    stamp(last.x,last.y,brushRadius())
   }
   display.globalCompositeOperation='copy'
   display.drawImage(foliage,0,0)
@@ -180,11 +180,18 @@ function fade(now){
   frame=hover && now-lastMove>450 ? null : requestAnimationFrame(fade)
 }
 let frameTime=0
+function brushRadius(){
+  return Math.min(175, garden.clientWidth * .23) * scale
+}
 function stamp(a,b,radius){
   mask.globalCompositeOperation='source-over'
   const g=mask.createRadialGradient(a,b,0,a,b,radius)
   g.addColorStop(0,'#000')
-  g.addColorStop(.38,'#000d')
+  g.addColorStop(.18,'#000e')
+  g.addColorStop(.35,'#0009')
+  g.addColorStop(.52,'#0004')
+  g.addColorStop(.7,'#0001')
+  g.addColorStop(.85,'rgba(0,0,0,.012)')
   g.addColorStop(1,'#0000')
   mask.fillStyle=g
   mask.fillRect(a-radius,b-radius,2*radius,2*radius)
@@ -194,10 +201,12 @@ function paint(event){
   if(document.body.classList.contains('paused'))return
   const rect=garden.getBoundingClientRect()
   const x=(event.clientX-rect.left)*scale,y=(event.clientY-rect.top)*scale
-  const radius=Math.min(250,rect.width*.31)*scale
+  const radius=brushRadius()
   const now=performance.now()
   if(!last || now-lastMove>150)last={x,y}
-  const steps=Math.ceil(Math.hypot(x-last.x,y-last.y)/(radius*.22))||1
+  const distance=Math.hypot(x-last.x,y-last.y)
+  if(distance && distance<radius*.09 && now-lastMove<80)return
+  const steps=Math.ceil(distance/(radius*.22))||1
   mask.globalCompositeOperation='source-over'
   for(let i=1;i<=steps;i++){
     const a=last.x+(x-last.x)*i/steps,b=last.y+(y-last.y)*i/steps
