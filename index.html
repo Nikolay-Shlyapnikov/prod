@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Промышленная архитектура | Градографика</title>
-<link rel="stylesheet" href="industrial.css?v=assembly2">
+<link rel="stylesheet" href="industrial.css?v=studio1">
 </head>
 <body>
 <main>
@@ -14,14 +14,15 @@
 <a href="#home"><img src="brand.png" alt="Градографика. Проектное бюро"></a>
 <nav><a href="#projects">Проекты</a><a href="#bureau">Бюро</a><a href="#contact">Контакты ↗</a></nav>
 </header>
-<h1><span>Промышленная</span><br><em>архитектура</em></h1>
+<h1><span>Проектируем</span><br><em>промышленные</em><br><span>объекты</span></h1>
 <div class="model">
-<svg id="drawing" viewBox="0 0 960 620" role="img" aria-label="Архитектурная схема склада"></svg>
-<div class="modes" aria-label="Вид склада" role="group">
-<button aria-pressed="true">Фасад</button><button aria-pressed="false">Каркас</button><button aria-pressed="false">План</button>
+<div id="maquette"><img src="assets/view0.png" alt="Архитектурный макет производственного комплекса"></div>
+<div class="modes" aria-label="Проектные решения" role="group">
+<button aria-pressed="true">Генплан</button><button aria-pressed="false">Планировка</button><button aria-pressed="false">Верхний свет</button>
 </div>
+<p id="decision" aria-live="polite">Разделяем входы для сотрудников и подъезды к грузовым воротам.</p>
 </div>
-<div class="stat"><strong>200<span>+</span></strong><p>складских и промышленных<br>объектов в портфолио</p></div>
+<div class="stat"><strong>200<span>+</span></strong><p>проектов складов<br>и промышленных зданий</p></div>
 <a class="down" href="#projects"><i>↓</i> Смотреть проекты</a>
 </section>
 <section id="projects">
@@ -46,6 +47,7 @@
 <div class="pager"><button aria-label="Назад">←</button><span></span><button aria-label="Вперёд">→</button></div>
 <h3></h3><p></p><p></p>
 </dialog>
-<script src="drawing.js?v=assembly2"></script>
-<script src="industrial.js?v=assembly2"></script>
+<script src="assets/three.js"></script>
+<script src="maquette.js"></script>
+<script src="industrial.js?v=studio1"></script>
 </body></html>

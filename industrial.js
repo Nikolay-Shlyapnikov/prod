@@ -32,7 +32,7 @@ document.querySelectorAll('.views button').forEach((button,i)=>{
   button.onclick=()=>{selectButton(button);album.classList.toggle('list',i===1)}
 })
 document.querySelectorAll('.modes button').forEach((button,i)=>{
-  button.onclick=()=>{selectButton(button);drawWarehouse(i)}
+  button.onclick=()=>{selectButton(button);showDesign(i)}
 })
 function openProject(i){
   const [title,city,area,,scope,images]=projects[i]
