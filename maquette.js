@@ -152,7 +152,7 @@ function buildModel(T){
     pose=pose.map((v,i)=>{
       if(reduced.matches||Math.abs(v-goal[i])<.0005)return goal[i]
       moving=true
-      return v+(goal[i]-v)*(1-Math.exp(-dt*4.2))
+      return v+(goal[i]-v)*(1-Math.exp(-dt*(drag && i<2 ? 19 : 4.2)))
     })
     const [angle,pitch,span,height]=pose
     const aspect=stage.clientWidth/stage.clientHeight
@@ -174,30 +174,67 @@ function buildModel(T){
     frame=moving?requestAnimationFrame(animate):null
   }
   function wake(){if(!frame)frame=requestAnimationFrame(animate)}
-  changeView=i=>{goal=views[i].slice();goal[0]+=Math.round((pose[0]-goal[0])/(2*Math.PI))*2*Math.PI;wake()}
+  let drag, resting=goal.slice(0,2)
+  changeView=i=>{
+    goal=views[i].slice()
+    goal[0]+=Math.round((pose[0]-goal[0])/(2*Math.PI))*2*Math.PI
+    resting=goal.slice(0,2)
+    wake()
+  }
   stage.append(renderer.domElement)
   new ResizeObserver(()=>{
     renderer.setPixelRatio(Math.min(devicePixelRatio,1.75))
     renderer.setSize(stage.clientWidth,stage.clientHeight,false)
     wake()
   }).observe(stage)
-  let start
+  const tilt=value=>Math.max(.09,Math.min(1.56,value))
+  const home=document.querySelector('#home')
+  function hover(e){
+    if(reduced.matches || e.pointerType!=='mouse')return [0,0]
+    const rect=home.getBoundingClientRect()
+    return [(.5-(e.clientX-rect.left)/rect.width)*.28,
+            ((e.clientY-rect.top)/rect.height-.5)*.14]
+  }
   stage.onpointerdown=e=>{
-    start=[e.clientX,goal[0]]
+    if(drag || e.button!==0)return
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,angle:pose[0],pitch:pose[1]}
+    goal[0]=pose[0]
+    goal[1]=pose[1]
     stage.setPointerCapture(e.pointerId)
   }
-  stage.onpointermove=e=>{
-    if(!start)return
-    goal[0]=start[1]-(e.clientX-start[0])*4/stage.clientWidth
+  home.addEventListener('pointermove',e=>{
+    if(drag){
+      if(e.pointerId!==drag.id)return
+      goal[0]=drag.angle-(e.clientX-drag.x)*Math.PI*2/stage.clientWidth
+      goal[1]=tilt(drag.pitch+(e.clientY-drag.y)*2/stage.clientHeight)
+    }else{
+      if(e.pointerType!=='mouse'||e.buttons||reduced.matches)return
+      const [x,y]=hover(e)
+      goal[0]=resting[0]+x
+      goal[1]=tilt(resting[1]+y)
+    }
+    wake()
+  })
+  function release(e){
+    if(!drag||drag.id!==e.pointerId)return
+    drag=null
+    const [x,y]=hover(e)
+    resting=[goal[0]-x,tilt(goal[1]-y)]
     wake()
   }
+  stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=release
+  home.addEventListener('pointerleave',()=>{
+    if(drag)return
+    ;[goal[0],goal[1]]=resting
+    wake()
+  })
   renderer.domElement.addEventListener('webglcontextlost',()=>{
     poster.hidden=false
     renderer.domElement.hidden=true
     changeView=null
     showDesign([...document.querySelectorAll('.modes button')].findIndex(b=>b.ariaPressed==='true'))
   })
-  stage.onlostpointercapture=()=>{start=null}
+
 }
 try{buildModel(THREE)}catch(error){console.warn(error)}
 
